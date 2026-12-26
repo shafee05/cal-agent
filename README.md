@@ -28,9 +28,10 @@ src/
   eval.ts       Eval runner — 12 cases, prints per-case pass/fail + accuracy
   server.ts     Plain Node dev server (serves the UI + /api/chat)
 api/
-  chat.ts       Vercel serverless function (POST { message } -> reply + bookings)
+  chat.ts       Vercel serverless function for all /api/* routes
+src/http-api.ts Shared API: GET /api/health, /api/state, /api/slots, /api/bookings; POST /api/chat, /api/book, /api/cancel
 public/
-  index.html    Minimal chat UI (no frameworks, plain CSS) + bookings side list
+  index.html    Premium dark UI: month calendar, free slots, book/cancel, chat with Cal, live bookings
 tests/
   eval-cases.json   12 eval cases (booking, availability, refusal, cancel, multi-turn)
   booking.test.ts   5 unit tests for booking validation (node:test)
