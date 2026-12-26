@@ -1,134 +1,118 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Cal — calendar booking agent</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cal Agent — Premium Calendar Booking</title>
+<meta name="description" content="Chat with Cal, see free slots, book and cancel meetings in one premium calendar workspace.">
 <style>
-  :root { color-scheme: light; --bg: #f6f7f9; --card: #fff; --ink: #1a1d21; --muted: #6b7280; --line: #e5e7eb; --accent: #2563eb; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
-  header { max-width: 960px; margin: 0 auto; padding: 28px 16px 8px; }
-  header h1 { margin: 0 0 4px; font-size: 26px; }
-  header p { margin: 0; color: var(--muted); }
-  main { max-width: 960px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
-  @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  #log { min-height: 320px; max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .msg { max-width: 85%; padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; line-height: 1.45; }
-  .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
-  .msg.agent { align-self: flex-start; background: #eef2ff; }
-  form { display: flex; gap: 8px; margin-top: 12px; }
-  input[type="text"] { flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
-  button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: 15px; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: wait; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chip { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
-  #bookings { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  #bookings li { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.4; }
-  #bookings li .id { color: var(--muted); font-size: 12px; }
-  .note { font-size: 13px; color: var(--muted); margin-top: 12px; }
-  h2 { margin: 0; font-size: 17px; }
-</style>
-</head>
-<body>
-<header>
-  <h1>Cal — calendar booking agent</h1>
-  <p>A small TypeScript agent that checks free slots, books meetings, lists bookings and cancels them. Demo data only — nothing here touches a real calendar.</p>
-</header>
-<main>
-  <section class="card">
-    <div id="log" aria-live="polite"></div>
-    <form id="chat-form">
-      <input id="input" type="text" placeholder="Try: Book tomorrow at 10:00 for Team sync with Priya" autocomplete="off" />
-      <button id="send" type="submit">Send</button>
-    </form>
-    <div class="chips">
-      <button class="chip" type="button">Am I free Friday at 3pm?</button>
-      <button class="chip" type="button">Book tomorrow at 10:00 for Team sync with Priya</button>
-      <button class="chip" type="button">What are my bookings?</button>
-      <button class="chip" type="button">What time is it?</button>
-    </div>
-    <p class="note">No API key is configured for this demo, so the agent runs on its built-in rule-based planner. With an <code>OPENAI_API_KEY</code> set, the same agent loop uses a real LLM for tool-calling. Bookings reset per deployment instance.</p>
-  </section>
-  <aside class="card">
-    <h2>Bookings</h2>
-    <ul id="bookings"></ul>
-  </aside>
-</main>
+:root{color-scheme:dark;--bg:#07080d;--panel:rgba(20,22,34,.78);--panel2:rgba(30,33,52,.72);--ink:#f5f3ee;--muted:#a7aabd;--line:rgba(255,255,255,.1);--red:#ff3b4e;--purple:#7c3aed;--gold:#f5c86b;--green:#34d399;--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.45,.64,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(900px 520px at 12% -10%,rgba(124,58,237,.42),transparent 60%),radial-gradient(800px 500px at 95% 0,rgba(255,59,78,.28),transparent 58%),radial-gradient(700px 700px at 50% 115%,rgba(245,200,107,.13),transparent 60%),var(--bg);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0,#000 25%,transparent 78%)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.97)}100%{opacity:1;transform:none}}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}50%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+.wrap{max-width:1440px;margin:auto;padding:22px clamp(14px,3vw,34px) 34px;position:relative}
+header{display:flex;align-items:center;gap:16px;justify-content:space-between;animation:rise .8s var(--ease) both}
+.brand{display:flex;align-items:center;gap:14px}.logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#2a2145,#120d24);border:1px solid rgba(245,200,107,.45);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);color:var(--gold)}
+h1{white-space:nowrap;font-size:clamp(24px,3.4vw,40px);letter-spacing:-.045em;margin:0;line-height:1}h1 span{background:linear-gradient(90deg,#fff,var(--gold),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--muted);margin:5px 0 0;font-size:14px}.status{display:flex;gap:9px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;backdrop-filter:blur(18px);font-size:13px;white-space:nowrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 2.2s infinite}.status.off .dot{background:var(--red);animation:none}
+.hero{display:flex;justify-content:space-between;gap:18px;align-items:end;margin:26px 2px 18px;animation:rise .8s .08s var(--ease) both}.hero h2{font-size:clamp(30px,4.6vw,58px);line-height:.98;letter-spacing:-.055em;margin:0;max-width:760px}.hero p{color:var(--muted);max-width:430px;line-height:1.6;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(105px,1fr));gap:10px;margin:0 0 16px;animation:rise .8s .14s var(--ease) both}.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 17px;backdrop-filter:blur(18px)}.stat b{font-size:26px;letter-spacing:-.04em}.stat span{display:block;color:var(--muted);font-size:12px;margin-top:2px;text-transform:uppercase;letter-spacing:.12em}
+.grid{display:grid;grid-template-columns:390px minmax(360px,1fr) 340px;gap:16px;align-items:start}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025)),var(--panel);border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 28px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(22px);animation:rise .85s var(--ease) both}.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.18s}
+.card h3{margin:0;font-size:18px;letter-spacing:-.025em}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:5px 0 16px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.calhead b{font-size:17px}.nav{display:flex;gap:7px}button{font:inherit;color:inherit;cursor:pointer;transition:transform .45s var(--spring),background .35s var(--ease),border-color .35s,box-shadow .45s var(--ease),color .3s}button:hover{transform:translateY(-2px)}button:active{transform:scale(.94)}button:disabled{opacity:.5;cursor:wait;transform:none}
+.iconbtn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.week{color:var(--muted);font-size:11px;letter-spacing:.08em;margin-bottom:7px}
+.day{aspect-ratio:1;border:1px solid transparent;background:rgba(255,255,255,.035);border-radius:13px;position:relative;font-size:14px}.day:hover{border-color:rgba(245,200,107,.5);background:rgba(255,255,255,.08)}.day.dim{opacity:.28}.day.today{border-color:rgba(245,200,107,.65);color:var(--gold)}.day.sel{background:linear-gradient(145deg,var(--purple),var(--red));color:#fff;box-shadow:0 12px 28px rgba(255,59,78,.28)}.day.has:after{content:"";position:absolute;left:50%;bottom:6px;width:5px;height:5px;border-radius:50%;background:var(--gold);transform:translateX(-50%)}.day.sel.has:after{background:#fff}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.slot{border:1px solid rgba(52,211,153,.32);background:rgba(52,211,153,.08);border-radius:14px;padding:11px 6px;font-weight:650}.slot:hover{background:rgba(52,211,153,.16);box-shadow:0 10px 24px rgba(0,0,0,.25)}.slot.sel{background:linear-gradient(145deg,var(--purple),var(--red));border-color:transparent;color:#fff}.empty{color:var(--muted);border:1px dashed var(--line);border-radius:16px;padding:18px;text-align:center;line-height:1.5}
+.bookform{margin-top:16px;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:9px}.bookform label{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}input{width:100%;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;outline:none;transition:border-color .35s,box-shadow .45s var(--ease),transform .45s var(--ease)}input:focus{border-color:rgba(245,200,107,.65);box-shadow:0 0 0 4px rgba(245,200,107,.12);transform:scale(1.01)}
+.primary{border:0;border-radius:15px;padding:13px 18px;font-weight:750;background:linear-gradient(120deg,var(--purple),var(--red));box-shadow:0 16px 34px rgba(255,59,78,.25)}.primary:hover{box-shadow:0 20px 42px rgba(255,59,78,.36)}
+.chatcard{display:flex;flex-direction:column;min-height:690px}.agentrow{display:flex;align-items:center;gap:12px}.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff2,var(--purple) 55%,#160b2d);border:1px solid rgba(245,200,107,.5);font-weight:800;color:var(--gold)}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:11px;padding:18px 2px;min-height:360px;max-height:560px;scrollbar-width:thin}.msg{max-width:88%;padding:12px 15px;border-radius:19px;line-height:1.55;white-space:pre-wrap;animation:pop .55s var(--spring) both}.msg.agent{align-self:flex-start;background:rgba(255,255,255,.075);border:1px solid var(--line);border-bottom-left-radius:7px}.msg.user{align-self:flex-end;background:linear-gradient(130deg,var(--purple),var(--red));border-bottom-right-radius:7px;box-shadow:0 14px 30px rgba(255,59,78,.2)}
+.typing{display:flex;gap:5px;align-items:center}.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:typing 1.1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 13px}.chip{border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:999px;padding:8px 12px;font-size:13px;color:#e9e6df}.chip:hover{border-color:rgba(245,200,107,.55);color:var(--gold)}
+.chatform{display:flex;gap:9px}.chatform input{flex:1;border-radius:999px;padding:14px 18px}.send{width:52px;border-radius:50%;border:0;background:linear-gradient(145deg,var(--gold),var(--red));color:#fff;font-size:20px;box-shadow:0 14px 30px rgba(255,59,78,.28)}
+.booking{border:1px solid var(--line);background:rgba(255,255,255,.045);border-radius:18px;padding:14px;margin-bottom:10px;animation:pop .55s var(--spring) both;transition:transform .45s var(--spring),border-color .35s}.booking:hover{transform:translateY(-2px);border-color:rgba(245,200,107,.42)}.booking b{display:block;font-size:15px}.booking span{color:var(--muted);font-size:13px;line-height:1.5}.booking .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.pill{font-size:11px;color:var(--gold);border:1px solid rgba(245,200,107,.4);padding:4px 8px;border-radius:999px}.cancel{border:1px solid rgba(255,59,78,.45);background:rgba(255,59,78,.09);color:#ffb3ba;border-radius:999px;padding:7px 11px;font-size:13px}.cancel:hover{background:rgba(255,59,78,.2)}
+.note{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:14px}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#171a29;border:1px solid rgba(245,200,107,.45);color:var(--ink);padding:13px 18px;border-radius:999px;box-shadow:0 24px 60px rgba(0,0,0,.5);opacity:0;transition:all .65s var(--spring);z-index:5;max-width:92vw;text-align:center}.toast.show{transform:translate(-50%,0);opacity:1}
+@media(max-width:1120px){.grid{grid-template-columns:1fr 1fr}.chatcard{grid-column:span 2;order:3;min-height:560px}}
+@media(max-width:720px){.wrap{padding:16px 12px 28px}header{align-items:flex-start}.status{font-size:12px;padding:8px 10px}.tag{display:none}.hero{display:block;margin-top:20px}.hero p{margin-top:12px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:12px}.stat b{font-size:21px}.grid{grid-template-columns:1fr}.chatcard{grid-column:auto;order:0;min-height:540px}.card{padding:17px;border-radius:22px}.msg{max-width:94%}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head><body><div class="wrap">
+<header><div class="brand"><div class="logo">◷</div><div><h1>Cal <span>Agent</span></h1><p class="tag">Premium calendar booking, powered by a real tool-calling agent.</p></div></div>
+<div class="status" id="status"><span class="dot"></span><span id="statusText">Connecting…</span></div></header>
+<section class="hero"><h2>Your time, booked beautifully.</h2><p>Pick a day, tap a free slot, or just tell Cal what you need. No double-booking, no past slots, business hours protected.</p></section>
+<section class="stats"><div class="stat"><b id="statBookings">–</b><span>Bookings</span></div><div class="stat"><b id="statSlots">–</b><span>Free slots selected day</span></div><div class="stat"><b id="statMode">–</b><span>Agent mode</span></div></section>
+<main class="grid">
+<section class="card"><div class="calhead"><div><h3 id="monthLabel">Calendar</h3><p class="sub" id="selectedLabel" style="margin:3px 0 0">Select a day</p></div><div class="nav"><button class="iconbtn" id="prevMonth" aria-label="Previous month">‹</button><button class="iconbtn" id="todayBtn" aria-label="Today">◎</button><button class="iconbtn" id="nextMonth" aria-label="Next month">›</button></div></div>
+<div class="week"><span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span></div><div class="days" id="days"></div>
+<h3 style="margin-top:20px">Free slots</h3><p class="sub">09:00–18:00, one-hour meetings. Tap a slot to book it.</p><div class="slots" id="slots"></div>
+<form class="bookform" id="bookForm"><label>Meeting title</label><input id="title" placeholder="Team sync" autocomplete="off"><label>Attendee</label><input id="attendee" placeholder="Priya" autocomplete="off"><button class="primary" id="bookBtn" type="submit">Select a slot first</button></form></section>
+
+<section class="card chatcard"><div class="agentrow"><div class="avatar">C</div><div><h3>Chat with Cal</h3><p class="sub" style="margin:2px 0 0" id="modeNote">Checking agent mode…</p></div></div>
+<div id="log" aria-live="polite"></div>
+<div class="chips"><button class="chip">Am I free Friday at 3pm?</button><button class="chip">Book tomorrow at 10:00 for Team sync with Priya</button><button class="chip">What are my bookings?</button><button class="chip">What time is it?</button></div>
+<form class="chatform" id="chatForm"><input id="chatInput" placeholder="Ask Cal to book, check or cancel…" autocomplete="off"><button class="send" id="sendBtn" aria-label="Send">↑</button></form>
+<p class="note">Demo calendar only, nothing touches a real calendar. Without an LLM key, Cal honestly runs its rule-based planner. With a key, the same tools run through a real LLM.</p></section>
+
+<aside class="card"><h3>Upcoming bookings</h3><p class="sub">Live from the calendar store. Cancel instantly.</p><div id="bookings"></div><p class="note">Booking rules enforced by the agent tools, not just the UI.</p></aside>
+</main></div><div class="toast" id="toast"></div>
 <script>
-  const log = document.getElementById("log");
-  const input = document.getElementById("input");
-  const sendBtn = document.getElementById("send");
-  const bookingsList = document.getElementById("bookings");
-
-  function addMsg(text, who) {
-    const div = document.createElement("div");
-    div.className = "msg " + who;
-    div.textContent = text;
-    log.appendChild(div);
-    log.scrollTop = log.scrollHeight;
-  }
-
-  function renderBookings(bookings) {
-    bookingsList.innerHTML = "";
-    if (!bookings || bookings.length === 0) {
-      const li = document.createElement("li");
-      li.textContent = "No bookings yet.";
-      bookingsList.appendChild(li);
-      return;
-    }
-    for (const b of bookings) {
-      const li = document.createElement("li");
-      li.innerHTML = "";
-      const title = document.createElement("strong");
-      title.textContent = b.title;
-      const meta = document.createElement("div");
-      meta.textContent = b.date + " at " + b.time + " — with " + b.attendee;
-      const id = document.createElement("div");
-      id.className = "id";
-      id.textContent = "ID: " + b.id;
-      li.append(title, meta, id);
-      bookingsList.appendChild(li);
-    }
-  }
-
-  async function send(message) {
-    addMsg(message, "user");
-    input.value = "";
-    sendBtn.disabled = true;
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
-      });
-      const data = await res.json();
-      addMsg(data.reply || data.error || "Something went wrong.", "agent");
-      renderBookings(data.bookings || []);
-    } catch (e) {
-      addMsg("Could not reach the agent. Is the server running?", "agent");
-    } finally {
-      sendBtn.disabled = false;
-      input.focus();
-    }
-  }
-
-  document.getElementById("chat-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const msg = input.value.trim();
-    if (msg) send(msg);
-  });
-  document.querySelectorAll(".chip").forEach((chip) => {
-    chip.addEventListener("click", () => send(chip.textContent));
-  });
-
-  addMsg("Hi, I'm Cal. I can check free slots, book a meeting, list your bookings, or cancel one. What would you like to do?", "agent");
-  // Load current bookings on first paint.
-  fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: "What are my bookings?" }) })
-    .then((r) => r.json())
-    .then((d) => renderBookings(d.bookings || []))
-    .catch(() => renderBookings([]));
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+let _t=new Date();_t.setDate(_t.getDate()+1);let selected=fmt(_t), view=new Date(_t.getFullYear(),_t.getMonth(),1);
+let state={bookings:[],slots:[],mode:"fallback"}, selectedSlot="";
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),3400)}
+function addMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;return d}
+async function api(path,opts){const r=await fetch(path,opts);const d=await r.json().catch(()=>({}));if(!r.ok&&!d.message)throw new Error(d.error||("Request failed "+r.status));return d}
+function render(){
+ $("statBookings").textContent=state.bookings.length;
+ $("statSlots").textContent=state.slots.length;
+ $("statMode").textContent=state.mode==="llm"?"LLM":"Planner";
+ $("statusText").textContent=state.mode==="llm"?"Live · LLM agent":"Live · Rule-based planner";
+ $("modeNote").textContent=state.mode==="llm"?"Real LLM tool-calling is enabled.":"No LLM key configured, rule-based planner active.";
+ $("monthLabel").textContent=view.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ $("selectedLabel").textContent=parse(selected).toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const bookedDates=new Set(state.bookings.map(b=>b.date));
+ const first=new Date(view.getFullYear(),view.getMonth(),1), start=new Date(first);start.setDate(1-first.getDay());
+ const days=$("days");days.innerHTML="";
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=fmt(d);const b=document.createElement("button");b.className="day"+(d.getMonth()!==view.getMonth()?" dim":"")+(s===fmt(new Date())?" today":"")+(s===selected?" sel":"")+(bookedDates.has(s)?" has":"");b.textContent=d.getDate();b.onclick=()=>{selected=s;view=new Date(d.getFullYear(),d.getMonth(),1);selectedSlot="";load()};days.appendChild(b)}
+ const slots=$("slots");slots.innerHTML="";
+ if(!state.slots.length)slots.innerHTML='<div class="empty" style="grid-column:1/-1">No free slots this day.<br>Try another date.</div>';
+ state.slots.forEach(t=>{const b=document.createElement("button");b.className="slot"+(t===selectedSlot?" sel":"");b.textContent=t;b.onclick=()=>{selectedSlot=t;render();$("title").focus({preventScroll:true})};slots.appendChild(b)});
+ $("bookBtn").textContent=selectedSlot?("Book "+selected+" at "+selectedSlot):"Select a slot first";
+ const list=$("bookings");list.innerHTML="";
+ if(!state.bookings.length)list.innerHTML='<div class="empty">No bookings yet.<br>Your next meeting will appear here.</div>';
+ state.bookings.forEach(b=>{const d=document.createElement("div");d.className="booking";
+  const title=document.createElement("b");title.textContent=b.title;
+  const meta=document.createElement("span");meta.textContent=parse(b.date).toLocaleDateString("en-US",{weekday:"short",day:"numeric",month:"short"})+" · "+b.time+" · with "+b.attendee;
+  const row=document.createElement("div");row.className="row";
+  const pill=document.createElement("span");pill.className="pill";pill.textContent=b.id;
+  const cancel=document.createElement("button");cancel.className="cancel";cancel.textContent="Cancel";
+  cancel.onclick=async()=>{cancel.disabled=true;try{const out=await api("/api/cancel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:b.id,date:selected})});state=out.state;selectedSlot="";render();addMsg(out.message,"agent");toast(out.message)}catch(e){toast(e.message);cancel.disabled=false}};
+  row.append(pill,cancel);d.append(title,meta,row);list.appendChild(d)});
+}
+async function load(){try{state=await api("/api/state?date="+selected);$("status").classList.remove("off");render()}catch(e){$("status").classList.add("off");$("statusText").textContent="Offline · start the server";toast("Could not reach Cal. Is the server running?")}}
+async function send(message){
+ addMsg(message,"user");$("sendBtn").disabled=true;
+ const typing=addMsg("","agent");typing.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+ try{const out=await api("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,date:selected})});
+  typing.remove();addMsg(out.reply||"Done.","agent");if(out.state){state=out.state;render()}else load();
+ }catch(e){typing.remove();addMsg("I could not reach the agent. Is the server running?","agent")}
+ finally{$("sendBtn").disabled=false}
+}
+$("chatForm").onsubmit=e=>{e.preventDefault();const v=$("chatInput").value.trim();if(!v)return;$("chatInput").value="";send(v)};
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>send(c.textContent));
+$("prevMonth").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$("nextMonth").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$("todayBtn").onclick=()=>{selected=fmt(new Date());view=new Date();view.setDate(1);selectedSlot="";load()};
+$("bookForm").onsubmit=async e=>{e.preventDefault();
+ if(!selectedSlot){toast("Select a free slot first.");return}
+ const title=$("title").value.trim()||"Meeting", attendee=$("attendee").value.trim();
+ $("bookBtn").disabled=true;
+ try{const out=await api("/api/book",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({date:selected,time:selectedSlot,title,attendee})});
+  state=out.state;addMsg(out.message,"agent");toast(out.message);if(out.ok){selectedSlot="";$("title").value="";$("attendee").value=""}render();
+ }catch(err){toast(err.message)}finally{$("bookBtn").disabled=false}
+};
+addMsg("Hi, I am Cal. Pick a day and a free slot, or tell me what to book. I will protect your time from double-bookings.","agent");
+load();
+</script></body></html>
